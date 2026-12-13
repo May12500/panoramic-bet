@@ -33,7 +33,7 @@ workflows:
         distribution_type: app_store
         bundle_identifier: com.panoramicbet.app
       node: 20
-      xcode: latest
+      xcode: 26.6
       cocoapods: default
     scripts:
       - name: Installer Capacitor
@@ -48,6 +48,12 @@ workflows:
           sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 1[0-4]\.[0-9];/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/Pods/Pods.xcodeproj/project.pbxproj
           sed -i '' "s/CURRENT_PROJECT_VERSION = 1;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/g" ios/App/App.xcodeproj/project.pbxproj
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Delete :ITSAppUsesNonExemptEncryption" ios/App/App/Info.plist 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Delete :NSCameraUsageDescription" ios/App/App/Info.plist 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'PAnoramic-BET utilise votre appareil photo pour scanner vos tickets de jeux.'" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Delete :NSPhotoLibraryUsageDescription" ios/App/App/Info.plist 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'PAnoramic-BET accede a vos photos pour importer une capture de ticket.'" ios/App/App/Info.plist
       - name: Configurer les certificats Apple
         script: |
           xcode-project use-profiles
