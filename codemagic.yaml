@@ -1,0 +1,23 @@
+workflows:
+  panoramic-bet-android:
+    name: PAnoramic-BET Android
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      node: 20
+      java: 17
+    scripts:
+      - name: Installer Capacitor
+        script: |
+          npm install
+      - name: Préparer le projet Android
+        script: |
+          npx cap add android
+          npx cap sync android
+      - name: Construire l'application Android
+        script: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+    artifacts:
+      - android/app/build/outputs/apk/debug/*.apk
