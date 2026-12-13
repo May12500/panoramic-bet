@@ -21,3 +21,39 @@ workflows:
           ./gradlew assembleDebug
     artifacts:
       - android/app/build/outputs/apk/debug/*.apk
+
+  panoramic-bet-ios:
+    name: PAnoramic-BET iOS (TestFlight)
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Codemagic
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.panoramicbet.app
+      node: 20
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Installer Capacitor
+        script: |
+          npm install
+      - name: Préparer le projet iOS
+        script: |
+          npx cap add ios
+          npx cap sync ios
+      - name: Configurer les certificats Apple
+        script: |
+          xcode-project use-profiles
+      - name: Construire l'application iPhone (.ipa)
+        script: |
+          xcode-project build-ipa \
+            --workspace "ios/App/App.xcworkspace" \
+            --scheme "App"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
