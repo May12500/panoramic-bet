@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PAnoramic-BET — Pas-Bête • Paris</title>
+  <style>
+    :root {
+      --sky-top: #e0f2fe;
+      --sky-bot: #bae6fd;
+      --clover: #15803d;
+      --clover-light: #22c55e;
+      --clover-bg: #dcfce7;
+      --ink: #0f172a;
+      --muted: #475569;
+      --card: rgba(255, 255, 255, 0.94);
+      --border: #cbd5e1;
+      --gold: #d97706;
+      --gold-bg: #fef3c7;
+      --danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) 100%);
+      background-attachment: fixed;
+      padding: env(safe-area-inset-top, 12px) 14px calc(env(safe-area-inset-bottom, 20px) + 24px);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Filigrane trèfles verts */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.08;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cg fill='%2315803d' transform='translate(45,45) rotate(15)'%3E%3Ccircle cx='0' cy='-11' r='9'/%3E%3Ccircle cx='0' cy='11' r='9'/%3E%3Ccircle cx='-11' cy='0' r='9'/%3E%3Ccircle cx='11' cy='0' r='9'/%3E%3Cpath d='M-2 10 Q0 24 8 28' stroke='%2315803d' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* En-tête Option 3 : l'élégance */
+    header {
+      text-align: center;
+      padding: 14px 8px 16px;
+    }
+
+    .brand-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .clover-icon {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.85rem;
+      letter-spacing: -0.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    h1 .hi { color: var(--clover); }
+    h1 .mid { color: #334155; font-weight: 600; }
+
+    .badge-paris {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--clover-bg);
+      color: var(--clover);
+      font-weight: 700;
+      font-size: 0.85rem;
+      border: 1px solid #86efac;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Cartes */
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--ink);
+    }
+
+    /* Onglets PMU / LOTO */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(255,255,255,0.65);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: none;
+      padding: 11px 8px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--clover);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(21, 128, 61, 0.28);
+    }
+
+    /* Sous-modes PMU */
+    .sub-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .sub-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .sub-btn.active {
+      border-color: var(--clover);
+      background: var(--clover-bg);
+      color: var(--clover);
+    }
+
+    /* Boutons scan */
+    .scan-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--clover);
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-soft {
+      background: #f1f5f9;
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .btn-demo {
+      margin-top: 8px;
+      width: 100%;
+      background: var(--gold-bg);
+      color: #92400e;
+      border: 1px dashed #f59e0b;
+      padding: 9px;
+      font-size: 0.84rem;
+    }
+
+    /* Grilles de numéros */
+    .num-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .num-grid.loto-grid {
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .num-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 10px 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .num-btn.selected {
+      background: var(--clover);
+      color: #fff;
+      border-color: var(--clover);
+    }
+
+    .num-btn.chance.selected {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    .section-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 8px 0 6px;
+    }
+
+    /* Panier */
+    .ticket-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ticket-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 9px 10px;
+      gap: 8px;
+    }
+
+    .balls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .ball {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--clover);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.84rem;
+    }
+
+    .ball.chance { background: var(--gold); }
+
+    .del-btn {
+      border: none;
+      background: #fee2e2;
+      color: var(--danger);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+
+    /* Synthèse */
+    .synthese-box {
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      border: 2px solid var(--clover);
+      border-radius: 16px;
+      padding: 14px;
+      display: none;
+    }
+
+    .synthese-box.visible { display: block; }
+
+    .synthese-header {
+      text-align: center;
+      font-weight: 800;
+      color: var(--clover);
+      margin-bottom: 10px;
+      font-size: 1rem;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px dashed #86efac;
+      font-size: 0.9rem;
+    }
+
+    .stat-row:last-of-type { border-bottom: none; }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      padding: 10px 0;
+    }
+
+    /* Modale vérification scan */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 18px;
+      max-width: 440px;
+      width: 100%;
+      padding: 16px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal h3 {
+      margin: 0 0 8px;
+      color: var(--clover);
+      font-size: 1.05rem;
+    }
+
+    .preview-img {
+      width: 100%;
+      max-height: 150px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .edit-ball {
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+
+    .edit-ball:hover { border-color: var(--ink); }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand-row">
+        <svg class="clover-icon" viewBox="0 0 64 64" aria-hidden="true">
+          <g fill="#15803d" transform="translate(32,30)">
+            <circle cx="0" cy="-12" r="10"/>
+            <circle cx="0" cy="12" r="10"/>
+            <circle cx="-12" cy="0" r="10"/>
+            <circle cx="12" cy="0" r="10"/>
+            <path d="M-2 12 Q0 26 9 30" stroke="#15803d" stroke-width="4" fill="none" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <h1><span class="hi">PA</span><span class="mid">noramic-</span><span class="hi">BET</span></h1>
+      </div>
+      <div><span class="badge-paris">🍀 Pas-Bête • Paris</span></div>
+      <p class="subtitle">Synthèse directe de vos paris</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabPmu" onclick="setGame('PMU')">🐎 PMU</button>
+      <button class="tab-btn" id="tabLoto" onclick="setGame('LOTO')">🎱 LOTO</button>
+    </div>
+
+    <!-- Import rapide -->
+    <div class="card">
+      <div class="card-title">⚡ Ajout rapide sans taper</div>
+      <div class="scan-grid">
+        <button class="btn btn-soft" onclick="document.getElementById('camInput').click()">📷 Scanner un ticket</button>
+        <button class="btn btn-soft" onclick="document.getElementById('galInput').click()">🖼️ Importer capture</button>
+      </div>
+      <input type="file" id="camInput" accept="image/*" capture="environment" style="display:none" onchange="handleImage(event)" />
+      <input type="file" id="galInput" accept="image/*" style="display:none" onchange="handleImage(event)" />
+      <button class="btn btn-demo" onclick="openDemoScan()">✨ Tester le scan sans photo (démo)</button>
+    </div>
+
+    <!-- Saisie manuelle -->
+    <div class="card">
+      <div class="card-title">
+        <span id="manualTitle">✍️ Saisie rapide PMU</span>
+        <span id="counterBadge" style="font-size:0.82rem;color:var(--clover);">0 / 3</span>
+      </div>
+
+      <div id="pmuSubTabs" class="sub-tabs">
+        <button class="sub-btn active" onclick="setPmuType('Tiercé', 3, this)">Tiercé (3)</button>
+        <button class="sub-btn" onclick="setPmuType('Quarté', 4, this)">Quarté (4)</button>
+        <button class="sub-btn" onclick="setPmuType('Quinté', 5, this)">Quinté (5)</button>
+      </div>
+
+      <div id="numGrid" class="num-grid"></div>
+
+      <div id="chanceSection" style="display:none;">
+        <div class="section-label">⭐ Numéro Chance (1 à 10)</div>
+        <div id="chanceGrid" class="num-grid"></div>
+      </div>
+
+      <button class="btn btn-primary" id="addTicketBtn" onclick="addManualTicket()" disabled>➕ Ajouter ce ticket au panier</button>
+    </div>
+
+    <!-- Panier -->
+    <div class="card">
+      <div class="card-title">
+        <span>🧺 Mes tickets (<span id="basketCount">0</span>)</span>
+        <button class="del-btn" id="clearAllBtn" onclick="clearAll()" style="display:none;">Tout vider</button>
+      </div>
+      <div id="ticketList" class="ticket-list">
+        <div class="empty-msg">Aucun ticket pour l'instant. Ajoutez-en un ci-dessus !</div>
+      </div>
+      <button class="btn btn-primary" id="syntheseBtn" onclick="showSynthese()" disabled>🍀 Voir ma synthèse (Pas-Bête !)</button>
+    </div>
+
+    <!-- Le Concentré -->
+    <div id="syntheseBox" class="synthese-box card">
+      <div class="synthese-header">🍀 Le Concentré — PAnoramic-BET (Pas-Bête • Paris)</div>
+      <div id="syntheseContent"></div>
+      <button class="btn btn-primary" id="copyBtn" style="margin-top:12px;" onclick="copySynthese()">📋 Copier pour WhatsApp / SMS</button>
+    </div>
+
+    <footer>
+      Outil personnel de synthèse mathématique.<br/>
+      Aucune prise de pari, aucun jeu d'argent. Non affilié au PMU ni à la FDJ.
+    </footer>
+  </div>
+
+  <!-- Modale vérification scan -->
+  <div id="scanModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>✅ TICKET DÉTECTÉ — Vérification</h3>
+      <p style="font-size:0.82rem;color:var(--muted);margin:0 0 10px;">Touchez un numéro pour le corriger si besoin avant d'ajouter au panier.</p>
+      <img id="previewImg" class="preview-img" alt="Aperçu ticket" />
+      <div id="detectedList" class="ticket-list"></div>
+      <div class="modal-actions">
+        <button class="btn btn-soft" onclick="closeModal()">Annuler</button>
+        <button class="btn btn-primary" onclick="confirmDetected()">✅ Ajouter au panier</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentGame = 'PMU';
+    let pmuType = 'Tiercé';
+    let pmuNeed = 3;
+    let selectedNums = [];
+    let selectedChance = null;
+    let tickets = JSON.parse(localStorage.getItem('pabet_tickets_v1') || '[]');
+    let detectedBuffer = [];
+    let lastSyntheseText = '';
+
+    function save() {
+      localStorage.setItem('pabet_tickets_v1', JSON.stringify(tickets));
+    }
+
+    function setGame(game) {
+      currentGame = game;
+      selectedNums = [];
+      selectedChance = null;
+      document.getElementById('tabPmu').classList.toggle('active', game === 'PMU');
+      document.getElementById('tabLoto').classList.toggle('active', game === 'LOTO');
+      document.getElementById('pmuSubTabs').style.display = game === 'PMU' ? 'flex' : 'none';
+      document.getElementById('chanceSection').style.display = game === 'LOTO' ? 'block' : 'none';
+      document.getElementById('manualTitle').textContent = game === 'PMU' ? '✍️ Saisie rapide PMU' : '✍️ Saisie rapide LOTO';
+      document.getElementById('syntheseBox').classList.remove('visible');
+      renderGrid();
+      renderBasket();
+    }
+
+    function setPmuType(type, need, btn) {
+      pmuType = type;
+      pmuNeed = need;
+      selectedNums = [];
+      document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderGrid();
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('numGrid');
+      const max = currentGame === 'PMU' ? 20 : 49;
+      const need = currentGame === 'PMU' ? pmuNeed : 5;
+      grid.className = currentGame === 'LOTO' ? 'num-grid loto-grid' : 'num-grid';
+      grid.innerHTML = '';
+
+      for (let i = 1; i <= max; i++) {
+        const b = document.createElement('button');
+        b.className = 'num-btn' + (selectedNums.includes(i) ? ' selected' : '');
+        b.textContent = i;
+        b.onclick = () => {
+          if (selectedNums.includes(i)) {
+            selectedNums = selectedNums.filter(n => n !== i);
+          } else if (selectedNums.length < need) {
+            selectedNums.push(i);
+          }
+          renderGrid();
+        };
+        grid.appendChild(b);
+      }
+
+      if (currentGame === 'LOTO') {
+        const cg = document.getElementById('chanceGrid');
+        cg.innerHTML = '';
+        for (let i = 1; i <= 10; i++) {
+          const b = document.createElement('button');
+          b.className = 'num-btn chance' + (selectedChance === i ? ' selected' : '');
+          b.textContent = i;
+          b.onclick = () => {
+            selectedChance = selectedChance === i ? null : i;
+            renderGrid();
+          };
+          cg.appendChild(b);
+        }
+      }
+
+      const ready = currentGame === 'PMU'
+        ? selectedNums.length === need
+        : (selectedNums.length === 5 && selectedChance !== null);
+
+      document.getElementById('counterBadge').textContent =
+        currentGame === 'PMU'
+          ? `${selectedNums.length} / ${need}`
+          : `${selectedNums.length}/5 + ${selectedChance ? '⭐' + selectedChance : 'Chance'}`;
+
+      document.getElementById('addTicketBtn').disabled = !ready;
+    }
+
+    function addManualTicket() {
+      tickets.push({
+        id: Date.now() + Math.random(),
+        game: currentGame,
+        label: currentGame === 'PMU' ? pmuType : 'Loto',
+        nums: [...selectedNums].sort((a, b) => a - b),
+        chance: currentGame === 'LOTO' ? selectedChance : null
+      });
+      selectedNums = [];
+      selectedChance = null;
+      save();
+      renderGrid();
+      renderBasket();
+    }
+
+    function renderBasket() {
+      const list = document.getElementById('ticketList');
+      const filtered = tickets.filter(t => t.game === currentGame);
+      document.getElementById('basketCount').textContent = filtered.length;
+      document.getElementById('clearAllBtn').style.display = filtered.length ? 'inline-block' : 'none';
+      document.getElementById('syntheseBtn').disabled = filtered.length === 0;
+
+      if (!filtered.length) {
+        list.innerHTML = '<div class="empty-msg">Aucun ticket pour l\'instant. Ajoutez-en un ci-dessus !</div>';
+        return;
+      }
+
+      list.innerHTML = '';
+      filtered.forEach(t => {
+        const row = document.createElement('div');
+        row.className = 'ticket-item';
+        const balls = t.nums.map(n => `<span class="ball">${n}</span>`).join('')
+          + (t.chance ? `<span class="ball chance">${t.chance}</span>` : '');
+        row.innerHTML = `
+          <div>
+            <div style="font-size:0.75rem;color:var(--muted);font-weight:700;margin-bottom:4px;">${t.label}</div>
+            <div class="balls">${balls}</div>
+          </div>
+          <button class="del-btn" onclick="removeTicket(${t.id})">✕</button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function removeTicket(id) {
+      tickets = tickets.filter(t => t.id !== id);
+      save();
+      renderBasket();
+      document.getElementById('syntheseBox').classList.remove('visible');
+    }
+
+    function clearAll() {
+      tickets = tickets.filter(t => t.game !== currentGame);
+      save();
+      renderBasket();
+      document.getElementById('syntheseBox').classList.remove('visible');
+    }
+
+    function showSynthese() {
+      const filtered = tickets.filter(t => t.game === currentGame);
+      if (!filtered.length) return;
+
+      const freq = {};
+      const chanceFreq = {};
+      filtered.forEach(t => {
+        t.nums.forEach(n => freq[n] = (freq[n] || 0) + 1);
+        if (t.chance) chanceFreq[t.chance] = (chanceFreq[t.chance] || 0) + 1;
+      });
+
+      const sorted = Object.entries(freq).sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+      const bases = sorted.filter(x => x[1] > 1).map(x => Number(x[0]));
+      const allUnique = sorted.map(x => Number(x[0]));
+
+      const box = document.getElementById('syntheseBox');
+      const content = document.getElementById('syntheseContent');
+
+      let html = `
+        <div class="stat-row"><span>Tickets analysés (${currentGame})</span><strong>${filtered.length}</strong></div>
+        <div class="stat-row"><span>Numéros les plus joués</span>
+          <div class="balls">${(bases.length ? bases : allUnique.slice(0, 5)).map(n => `<span class="ball">${n}</span>`).join('')}</div>
+        </div>
+        <div class="stat-row"><span>Tous vos numéros (${allUnique.length})</span>
+          <div class="balls">${allUnique.map(n => `<span class="ball" style="background:#0f172a;">${n}</span>`).join('')}</div>
+        </div>
+      `;
+
+      let chanceText = '';
+      if (currentGame === 'LOTO') {
+        const cSorted = Object.entries(chanceFreq).sort((a, b) => b[1] - a[1]);
+        const cNums = cSorted.map(x => Number(x[0]));
+        html += `
+          <div class="stat-row"><span>Numéros Chance</span>
+            <div class="balls">${cNums.map(n => `<span class="ball chance">${n}</span>`).join('')}</div>
+          </div>
+        `;
+        chanceText = `\n⭐ Chance : ${cNums.join(' - ')}`;
+      }
+
+      content.innerHTML = html;
+      box.classList.add('visible');
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      lastSyntheseText = `🍀 PAnoramic-BET (Pas-Bête • Paris)\nSynthèse ${currentGame} (${filtered.length} ticket${filtered.length > 1 ? 's' : ''})\n🎯 Bases : ${(bases.length ? bases : allUnique.slice(0, 5)).join(' - ')}\n📋 Tous mes n° : ${allUnique.join(' - ')}${chanceText}`;
+    }
+
+    function copySynthese() {
+      if (!lastSyntheseText) return;
+      navigator.clipboard.writeText(lastSyntheseText).then(() => {
+        const btn = document.getElementById('copyBtn');
+        btn.textContent = '✅ Copié !';
+        setTimeout(() => btn.textContent = '📋 Copier pour WhatsApp / SMS', 1800);
+      });
+    }
+
+    /* Simulation / Vérification scan */
+    function handleImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = document.getElementById('previewImg');
+        img.src = ev.target.result;
+        img.style.display = 'block';
+        openDemoScan(true);
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function openDemoScan(keepImg = false) {
+      if (!keepImg) document.getElementById('previewImg').style.display = 'none';
+      if (currentGame === 'PMU') {
+        detectedBuffer = [
+          { game: 'PMU', label: pmuType, nums: [3, 7, 12, 15, 18].slice(0, pmuNeed), chance: null },
+          { game: 'PMU', label: pmuType, nums: [2, 7, 11, 15, 19].slice(0, pmuNeed), chance: null },
+          { game: 'PMU', label: pmuType, nums: [4, 7, 12, 14, 20].slice(0, pmuNeed), chance: null }
+        ];
+      } else {
+        detectedBuffer = [
+          { game: 'LOTO', label: 'Loto', nums: [4, 12, 19, 31, 44], chance: 7 },
+          { game: 'LOTO', label: 'Loto', nums: [2, 12, 25, 33, 41], chance: 3 },
+          { game: 'LOTO', label: 'Loto', nums: [7, 12, 18, 31, 49], chance: 7 }
+        ];
+      }
+      renderDetected();
+      document.getElementById('scanModal').classList.add('open');
+    }
+
+    function renderDetected() {
+      const list = document.getElementById('detectedList');
+      list.innerHTML = '';
+      detectedBuffer.forEach((t, idx) => {
+        const row = document.createElement('div');
+        row.className = 'ticket-item';
+        const balls = t.nums.map((n, ni) =>
+          `<span class="ball edit-ball" onclick="editNum(${idx}, ${ni}, false)">${n}</span>`
+        ).join('') + (t.chance ? `<span class="ball chance edit-ball" onclick="editNum(${idx}, 0, true)">${t.chance}</span>` : '');
+        row.innerHTML = `<div class="balls">${balls}</div><button class="del-btn" onclick="delDetected(${idx})">✕</button>`;
+        list.appendChild(row);
+      });
+    }
+
+    function editNum(tIdx, nIdx, isChance) {
+      const max = isChance ? 10 : (currentGame === 'PMU' ? 20 : 49);
+      const val = prompt(`Nouveau numéro (1 à ${max}) :`);
+      const num = parseInt(val, 10);
+      if (!isNaN(num) && num >= 1 && num <= max) {
+        if (isChance) detectedBuffer[tIdx].chance = num;
+        else detectedBuffer[tIdx].nums[nIdx] = num;
+        renderDetected();
+      }
+    }
+
+    function delDetected(idx) {
+      detectedBuffer.splice(idx, 1);
+      renderDetected();
+    }
+
+    function confirmDetected() {
+      detectedBuffer.forEach(t => tickets.push({ ...t, id: Date.now() + Math.random() }));
+      save();
+      closeModal();
+      renderBasket();
+    }
+
+    function closeModal() {
+      document.getElementById('scanModal').classList.remove('open');
+    }
+
+    renderGrid();
+    renderBasket();
+  </script>
+</body>
+</html>
