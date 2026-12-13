@@ -1,0 +1,13 @@
+{
+  "name": "panoramic-bet",
+  "version": "1.0.0",
+  "description": "PAnoramic-BET (Pas-Bête • Paris)",
+  "dependencies": {
+    "@capacitor/core": "^6.1.0",
+    "@capacitor/android": "^6.1.0",
+    "@capacitor/ios": "^6.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.0"
+  }
+}
