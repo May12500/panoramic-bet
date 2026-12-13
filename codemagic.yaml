@@ -45,7 +45,7 @@ workflows:
           npx cap sync ios
       - name: Configurer les certificats Apple
         script: |
-          xcode-project use-profiles --create
+          xcode-project use-profiles
       - name: Construire l'application iPhone (.ipa)
         script: |
           xcode-project build-ipa \
