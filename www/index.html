@@ -303,8 +303,10 @@
       color: #fff;
       font-weight: 800;
       font-size: 0.86rem;
+      flex-shrink: 0;
     }
 
+    .ball.once { background: #334155; }
     .ball.chance { background: var(--gold); }
 
     .del-btn {
@@ -318,6 +320,7 @@
       font-size: 0.82rem;
     }
 
+    /* Synthèse avec fréquences & pourcentages */
     .synthese-box {
       background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
       border: 2px solid var(--clover);
@@ -340,13 +343,93 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 0;
+      padding: 8px 0;
       border-bottom: 1px dashed #86efac;
       font-size: 0.9rem;
       gap: 8px;
     }
 
+    .stat-row-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px dashed #86efac;
+      font-size: 0.9rem;
+    }
+
+    .stat-row-col:last-of-type,
     .stat-row:last-of-type { border-bottom: none; }
+
+    .stat-title {
+      font-weight: 700;
+      color: var(--ink);
+      font-size: 0.86rem;
+    }
+
+    .stat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .stat-chip {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #fff;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 6px 10px 9px 7px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    .stat-chip.chance-chip {
+      border-color: #fde68a;
+    }
+
+    .stat-chip-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .stat-chip-count {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .stat-chip-pct {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--clover);
+    }
+
+    .stat-chip.chance-chip .stat-chip-pct {
+      color: var(--gold);
+    }
+
+    .stat-chip-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: #e2e8f0;
+    }
+
+    .stat-chip-bar span {
+      display: block;
+      height: 100%;
+      background: var(--clover);
+      border-radius: 0 3px 3px 0;
+    }
+
+    .stat-chip-bar.once-bar span { background: #64748b; }
+    .stat-chip-bar.chance-bar span { background: var(--gold); }
 
     .empty-msg {
       text-align: center;
@@ -734,47 +817,97 @@
       const filtered = tickets.filter(t => t.game === currentGame);
       if (!filtered.length) return;
 
+      const total = filtered.length;
       const freq = {};
       const chanceFreq = {};
+
       filtered.forEach(t => {
-        t.nums.forEach(n => freq[n] = (freq[n] || 0) + 1);
-        if (t.chance) chanceFreq[t.chance] = (chanceFreq[t.chance] || 0) + 1;
+        // Compte chaque numéro au plus une fois par ticket pour un % exact (0 à 100%)
+        new Set(t.nums).forEach(n => {
+          freq[n] = (freq[n] || 0) + 1;
+        });
+        if (t.chance) {
+          chanceFreq[t.chance] = (chanceFreq[t.chance] || 0) + 1;
+        }
       });
 
-      const sorted = Object.entries(freq).sort((a, b) => b[1] - a[1] || a[0] - b[0]);
-      const bases = sorted.filter(x => x[1] > 1).map(x => Number(x[0]));
-      const allUnique = sorted.map(x => Number(x[0]));
+      const sorted = Object.entries(freq)
+        .map(([num, count]) => ({
+          num: Number(num),
+          count,
+          pct: Math.round((count / total) * 100)
+        }))
+        .sort((a, b) => b.count - a.count || a.num - b.num);
+
+      const repeated = sorted.filter(item => item.count > 1);
+      const topBases = repeated.length ? repeated : sorted.slice(0, 5);
+
+      const renderChip = (item, variant = 'base') => {
+        const chipClass = variant === 'chance' ? 'stat-chip chance-chip' : 'stat-chip';
+        const ballClass = variant === 'chance' ? 'ball chance' : (variant === 'once' ? 'ball once' : 'ball');
+        const barClass = variant === 'chance' ? 'stat-chip-bar chance-bar' : (variant === 'once' ? 'stat-chip-bar once-bar' : 'stat-chip-bar');
+        return `
+          <div class="${chipClass}">
+            <span class="${ballClass}">${item.num}</span>
+            <div class="stat-chip-info">
+              <span class="stat-chip-count">${item.count}/${total}</span>
+              <span class="stat-chip-pct">${item.pct}%</span>
+            </div>
+            <div class="${barClass}"><span style="width:${item.pct}%"></span></div>
+          </div>
+        `;
+      };
 
       const box = document.getElementById('syntheseBox');
       const content = document.getElementById('syntheseContent');
 
       let html = `
-        <div class="stat-row"><span>Tickets analysés (${currentGame})</span><strong>${filtered.length}</strong></div>
-        <div class="stat-row"><span>Numéros les plus joués</span>
-          <div class="balls">${(bases.length ? bases : allUnique.slice(0, 5)).map(n => `<span class="ball">${n}</span>`).join('')}</div>
+        <div class="stat-row">
+          <span>Tickets analysés (${currentGame})</span>
+          <strong>${total}</strong>
         </div>
-        <div class="stat-row"><span>Tous vos numéros (${allUnique.length})</span>
-          <div class="balls">${allUnique.map(n => `<span class="ball" style="background:#0f172a;">${n}</span>`).join('')}</div>
+        <div class="stat-row-col">
+          <div class="stat-title">🎯 Numéros les plus joués (${repeated.length ? '2× et +' : 'Top ' + topBases.length})</div>
+          <div class="stat-chips">
+            ${topBases.map(item => renderChip(item, 'base')).join('')}
+          </div>
+        </div>
+        <div class="stat-row-col">
+          <div class="stat-title">📊 Tous vos numéros classés (${sorted.length})</div>
+          <div class="stat-chips">
+            ${sorted.map(item => renderChip(item, item.count > 1 ? 'base' : 'once')).join('')}
+          </div>
         </div>
       `;
 
       let chanceText = '';
       if (currentGame === 'LOTO') {
-        const cSorted = Object.entries(chanceFreq).sort((a, b) => b[1] - a[1]);
-        const cNums = cSorted.map(x => Number(x[0]));
+        const cSorted = Object.entries(chanceFreq)
+          .map(([num, count]) => ({
+            num: Number(num),
+            count,
+            pct: Math.round((count / total) * 100)
+          }))
+          .sort((a, b) => b.count - a.count || a.num - b.num);
+
         html += `
-          <div class="stat-row"><span>Numéros Chance</span>
-            <div class="balls">${cNums.map(n => `<span class="ball chance">${n}</span>`).join('')}</div>
+          <div class="stat-row-col">
+            <div class="stat-title">⭐ Numéros Chance (${cSorted.length})</div>
+            <div class="stat-chips">
+              ${cSorted.map(item => renderChip(item, 'chance')).join('')}
+            </div>
           </div>
         `;
-        chanceText = `\n⭐ Chance : ${cNums.join(' - ')}`;
+        chanceText = `\n⭐ Chance : ${cSorted.map(c => `${c.num} (${c.count}/${total} - ${c.pct}%)`).join(', ')}`;
       }
 
       content.innerHTML = html;
       box.classList.add('visible');
       box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
-      lastSyntheseText = `🍀 PAnoramic-BET (Pas-Bête • Paris)\nSynthèse ${currentGame} (${filtered.length} ticket${filtered.length > 1 ? 's' : ''})\n🎯 Bases : ${(bases.length ? bases : allUnique.slice(0, 5)).join(' - ')}\n📋 Tous mes n° : ${allUnique.join(' - ')}${chanceText}`;
+      const basesStr = topBases.map(b => `${b.num} (${b.count}/${total} - ${b.pct}%)`).join(', ');
+      const allStr = sorted.map(s => `${s.num} (${s.pct}%)`).join(', ');
+      lastSyntheseText = `🍀 PAnoramic-BET (Pas-Bête • Paris)\nSynthèse ${currentGame} (${total} ticket${total > 1 ? 's' : ''})\n🎯 Bases : ${basesStr}\n📊 Tous mes n° : ${allStr}${chanceText}`;
     }
 
     function copySynthese() {
@@ -805,7 +938,6 @@
           const d = imgData.data;
           for (let i = 0; i < d.length; i += 4) {
             const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-            // Blanchit les fonds gris clair des pastilles PMU PLAY et noircit les chiffres
             const enhanced = lum > 175 ? 255 : Math.max(0, (lum - 50) * 1.45);
             d[i] = d[i + 1] = d[i + 2] = enhanced;
           }
