@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>PAnoramic-BET — Pas-Bête • Paris</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --sky-top: #e0f2fe;
@@ -20,7 +21,12 @@
       --danger: #dc2626;
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
 
     body {
       margin: 0;
@@ -52,7 +58,6 @@
       margin: 0 auto;
     }
 
-    /* En-tête Option 3 : l'élégance */
     header {
       text-align: center;
       padding: 14px 8px 16px;
@@ -99,7 +104,6 @@
       color: var(--muted);
     }
 
-    /* Cartes */
     .card {
       background: var(--card);
       border-radius: 18px;
@@ -119,7 +123,6 @@
       color: var(--ink);
     }
 
-    /* Onglets PMU / LOTO */
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -148,7 +151,6 @@
       box-shadow: 0 4px 10px rgba(21, 128, 61, 0.28);
     }
 
-    /* Sous-modes PMU */
     .sub-tabs {
       display: flex;
       gap: 6px;
@@ -173,7 +175,6 @@
       color: var(--clover);
     }
 
-    /* Boutons scan */
     .scan-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -223,7 +224,6 @@
       font-size: 0.84rem;
     }
 
-    /* Grilles de numéros */
     .num-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -266,7 +266,6 @@
       margin: 8px 0 6px;
     }
 
-    /* Panier */
     .ticket-list {
       display: flex;
       flex-direction: column;
@@ -288,7 +287,7 @@
     .balls {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 6px;
       align-items: center;
     }
 
@@ -296,14 +295,14 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 28px;
-      height: 28px;
-      padding: 0 6px;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 7px;
       border-radius: 999px;
       background: var(--clover);
       color: #fff;
       font-weight: 800;
-      font-size: 0.84rem;
+      font-size: 0.86rem;
     }
 
     .ball.chance { background: var(--gold); }
@@ -319,7 +318,6 @@
       font-size: 0.82rem;
     }
 
-    /* Synthèse */
     .synthese-box {
       background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
       border: 2px solid var(--clover);
@@ -345,6 +343,7 @@
       padding: 6px 0;
       border-bottom: 1px dashed #86efac;
       font-size: 0.9rem;
+      gap: 8px;
     }
 
     .stat-row:last-of-type { border-bottom: none; }
@@ -360,11 +359,11 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.6);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       z-index: 50;
     }
 
@@ -376,12 +375,12 @@
       max-width: 440px;
       width: 100%;
       padding: 16px;
-      max-height: 88vh;
+      max-height: 90vh;
       overflow-y: auto;
     }
 
     .modal h3 {
-      margin: 0 0 8px;
+      margin: 0 0 6px;
       color: var(--clover);
       font-size: 1.05rem;
     }
@@ -392,15 +391,71 @@
       object-fit: cover;
       border-radius: 10px;
       margin-bottom: 10px;
+      border: 1px solid var(--border);
       display: none;
     }
+
+    .ocr-status {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      color: var(--clover);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .ocr-status.visible { display: block; }
 
     .edit-ball {
       cursor: pointer;
       border: 2px solid transparent;
     }
 
-    .edit-ball:hover { border-color: var(--ink); }
+    .edit-ball.editing {
+      border-color: var(--ink);
+      transform: scale(1.1);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.25);
+    }
+
+    .inline-picker {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .inline-picker.visible { display: block; }
+
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .picker-grid.loto { grid-template-columns: repeat(7, 1fr); }
+
+    .picker-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      padding: 7px 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .picker-btn:active {
+      background: var(--clover);
+      color: #fff;
+    }
 
     .modal-actions {
       display: grid;
@@ -505,13 +560,27 @@
   <!-- Modale vérification scan -->
   <div id="scanModal" class="modal-backdrop">
     <div class="modal">
-      <h3>✅ TICKET DÉTECTÉ — Vérification</h3>
-      <p style="font-size:0.82rem;color:var(--muted);margin:0 0 10px;">Touchez un numéro pour le corriger si besoin avant d'ajouter au panier.</p>
+      <h3 id="modalTitle">✅ TICKET DÉTECTÉ — Vérification</h3>
+      <p style="font-size:0.82rem;color:var(--muted);margin:0 0 10px;">Touchez un numéro pour le corriger directement avant d'ajouter au panier.</p>
       <img id="previewImg" class="preview-img" alt="Aperçu ticket" />
+      <div id="ocrStatus" class="ocr-status">🔍 Analyse de votre ticket en cours...</div>
+
+      <!-- Sélecteur tactile intégré pour corriger une pastille sans prompt iOS -->
+      <div id="inlinePicker" class="inline-picker">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem;font-weight:700;">
+          <span id="pickerLabel">Choisir le nouveau numéro :</span>
+          <button type="button" class="del-btn" onclick="closePicker()">Fermer</button>
+        </div>
+        <div id="pickerGrid" class="picker-grid"></div>
+      </div>
+
       <div id="detectedList" class="ticket-list"></div>
+
+      <button type="button" class="btn btn-soft" style="width:100%;font-size:0.84rem;padding:9px;" onclick="addEmptyDetectedLine()">➕ Ajouter une ligne manuellement</button>
+
       <div class="modal-actions">
-        <button class="btn btn-soft" onclick="closeModal()">Annuler</button>
-        <button class="btn btn-primary" onclick="confirmDetected()">✅ Ajouter au panier</button>
+        <button type="button" class="btn btn-soft" onclick="closeModal()">Annuler</button>
+        <button type="button" class="btn btn-primary" id="confirmDetectedBtn" onclick="confirmDetected()">✅ Ajouter au panier</button>
       </div>
     </div>
   </div>
@@ -524,6 +593,7 @@
     let selectedChance = null;
     let tickets = JSON.parse(localStorage.getItem('pabet_tickets_v1') || '[]');
     let detectedBuffer = [];
+    let editingTarget = null;
     let lastSyntheseText = '';
 
     function save() {
@@ -716,23 +786,163 @@
       });
     }
 
-    /* Simulation / Vérification scan */
-    function handleImage(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const img = document.getElementById('previewImg');
-        img.src = ev.target.result;
-        img.style.display = 'block';
-        openDemoScan(true);
-      };
-      reader.readAsDataURL(file);
-      e.target.value = '';
+    /* Prétraitement d'image pour rendre nettes les pastilles PMU PLAY & tickets papier */
+    function preprocessImageForOCR(dataUrl) {
+      return new Promise((resolve) => {
+        const image = new Image();
+        image.onload = () => {
+          const targetW = 1400;
+          const scale = targetW / image.width;
+          const w = Math.round(image.width * scale);
+          const h = Math.round(image.height * scale);
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(image, 0, 0, w, h);
+
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const d = imgData.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            // Blanchit les fonds gris clair des pastilles PMU PLAY et noircit les chiffres
+            const enhanced = lum > 175 ? 255 : Math.max(0, (lum - 50) * 1.45);
+            d[i] = d[i + 1] = d[i + 2] = enhanced;
+          }
+          ctx.putImageData(imgData, 0, 0);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        image.onerror = () => resolve(dataUrl);
+        image.src = dataUrl;
+      });
     }
 
-    function openDemoScan(keepImg = false) {
-      if (!keepImg) document.getElementById('previewImg').style.display = 'none';
+    /* Analyse des lignes OCR extraites */
+    function parseTicketsFromOCR(ocrData) {
+      const rawLines = (ocrData.lines && ocrData.lines.length)
+        ? ocrData.lines.map(l => l.text)
+        : (ocrData.text || '').split('\n');
+
+      const results = [];
+      let detectedLabel = pmuType;
+      let detectedNeed = pmuNeed;
+
+      const ignoreRegex = /(enjeu|total|ref\.|valid|termin|parieur|service|appel|programme|chevaux|univers|pmu\s*play|solde|gain|€|%|:|\/)/i;
+
+      for (const raw of rawLines) {
+        const line = raw.trim();
+        if (!line) continue;
+
+        if (/quint/i.test(line)) { detectedLabel = 'Quinté'; detectedNeed = 5; }
+        else if (/quart/i.test(line)) { detectedLabel = 'Quarté'; detectedNeed = 4; }
+        else if (/tierc/i.test(line)) { detectedLabel = 'Tiercé'; detectedNeed = 3; }
+
+        if (ignoreRegex.test(line)) continue;
+
+        const matches = line.match(/\b\d{1,2}\b/g);
+        if (!matches) continue;
+
+        if (currentGame === 'PMU') {
+          const valid = [];
+          for (const m of matches) {
+            const n = parseInt(m, 10);
+            if (n >= 1 && n <= 20 && !valid.includes(n)) valid.push(n);
+          }
+          if (valid.length >= 3 && valid.length <= 5) {
+            const autoLabel = valid.length === 5 ? 'Quinté' : (valid.length === 4 ? 'Quarté' : 'Tiercé');
+            results.push({
+              game: 'PMU',
+              label: detectedNeed === valid.length ? detectedLabel : autoLabel,
+              nums: valid,
+              chance: null
+            });
+          }
+        } else {
+          const valid = [];
+          for (const m of matches) {
+            const n = parseInt(m, 10);
+            if (n >= 1 && n <= 49 && !valid.includes(n)) valid.push(n);
+          }
+          if (valid.length >= 5) {
+            const main5 = valid.slice(0, 5);
+            const extra = matches.slice(5).map(x => parseInt(x, 10)).find(x => x >= 1 && x <= 10);
+            results.push({
+              game: 'LOTO',
+              label: 'Loto',
+              nums: main5,
+              chance: extra || 1
+            });
+          }
+        }
+      }
+      return results;
+    }
+
+    /* Import réel d'une image ou photo */
+    async function handleImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      e.target.value = '';
+
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const dataUrl = ev.target.result;
+        const img = document.getElementById('previewImg');
+        const status = document.getElementById('ocrStatus');
+
+        closePicker();
+        detectedBuffer = [];
+        renderDetected();
+
+        img.src = dataUrl;
+        img.style.display = 'block';
+        document.getElementById('modalTitle').textContent = '📷 LECTURE DU TICKET';
+        status.textContent = '🔍 Préparation de l\'image...';
+        status.classList.add('visible');
+        document.getElementById('confirmDetectedBtn').disabled = true;
+        document.getElementById('scanModal').classList.add('open');
+
+        try {
+          if (typeof Tesseract === 'undefined') {
+            throw new Error('Moteur OCR indisponible hors ligne');
+          }
+          const processed = await preprocessImageForOCR(dataUrl);
+          const res = await Tesseract.recognize(processed, 'fra', {
+            logger: (m) => {
+              if (m.status === 'recognizing text') {
+                const pct = Math.round((m.progress || 0) * 100);
+                status.textContent = `🔍 Lecture optique des numéros... ${pct}%`;
+              }
+            }
+          });
+
+          const found = parseTicketsFromOCR(res.data);
+          detectedBuffer = found;
+          renderDetected();
+
+          if (found.length > 0) {
+            document.getElementById('modalTitle').textContent = `✅ ${found.length} TICKET${found.length > 1 ? 'S' : ''} DÉTECTÉ${found.length > 1 ? 'S' : ''}`;
+            status.textContent = 'Vérifiez vos numéros ci-dessous (touchez une pastille pour corriger).';
+          } else {
+            document.getElementById('modalTitle').textContent = '⚠️ AUCUNE LIGNE DÉTECTÉE';
+            status.textContent = 'Photo trop floue ou cadrage serré : utilisez « ➕ Ajouter une ligne » ou reprenez la photo.';
+          }
+        } catch (err) {
+          document.getElementById('modalTitle').textContent = '⚠️ LECTURE IMPOSSIBLE';
+          status.textContent = 'Vérifiez votre connexion Internet pour le premier scan ou ajoutez une ligne ci-dessous.';
+        } finally {
+          document.getElementById('confirmDetectedBtn').disabled = detectedBuffer.length === 0;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openDemoScan() {
+      closePicker();
+      document.getElementById('previewImg').style.display = 'none';
+      document.getElementById('ocrStatus').classList.remove('visible');
+      document.getElementById('modalTitle').textContent = '✨ MODE DÉMO — Vérification';
+
       if (currentGame === 'PMU') {
         detectedBuffer = [
           { game: 'PMU', label: pmuType, nums: [3, 7, 12, 15, 18].slice(0, pmuNeed), chance: null },
@@ -747,40 +957,101 @@
         ];
       }
       renderDetected();
+      document.getElementById('confirmDetectedBtn').disabled = false;
       document.getElementById('scanModal').classList.add('open');
     }
 
     function renderDetected() {
       const list = document.getElementById('detectedList');
       list.innerHTML = '';
+      document.getElementById('confirmDetectedBtn').disabled = detectedBuffer.length === 0;
+
+      if (!detectedBuffer.length) {
+        list.innerHTML = '<div class="empty-msg" style="padding:6px 0;">Aucune ligne prête à ajouter.</div>';
+        return;
+      }
+
       detectedBuffer.forEach((t, idx) => {
         const row = document.createElement('div');
         row.className = 'ticket-item';
-        const balls = t.nums.map((n, ni) =>
-          `<span class="ball edit-ball" onclick="editNum(${idx}, ${ni}, false)">${n}</span>`
-        ).join('') + (t.chance ? `<span class="ball chance edit-ball" onclick="editNum(${idx}, 0, true)">${t.chance}</span>` : '');
-        row.innerHTML = `<div class="balls">${balls}</div><button class="del-btn" onclick="delDetected(${idx})">✕</button>`;
+        const balls = t.nums.map((n, ni) => {
+          const isEditing = editingTarget && editingTarget.tIdx === idx && editingTarget.nIdx === ni && !editingTarget.isChance;
+          return `<span class="ball edit-ball ${isEditing ? 'editing' : ''}" onclick="openPicker(${idx}, ${ni}, false)">${n}</span>`;
+        }).join('') + (t.chance ? (() => {
+          const isEditing = editingTarget && editingTarget.tIdx === idx && editingTarget.isChance;
+          return `<span class="ball chance edit-ball ${isEditing ? 'editing' : ''}" onclick="openPicker(${idx}, 0, true)">${t.chance}</span>`;
+        })() : '');
+
+        row.innerHTML = `
+          <div>
+            <div style="font-size:0.72rem;color:var(--muted);font-weight:700;margin-bottom:4px;">${t.label}</div>
+            <div class="balls">${balls}</div>
+          </div>
+          <button type="button" class="del-btn" onclick="delDetected(${idx})">✕</button>
+        `;
         list.appendChild(row);
       });
     }
 
-    function editNum(tIdx, nIdx, isChance) {
+    function openPicker(tIdx, nIdx, isChance) {
+      editingTarget = { tIdx, nIdx, isChance };
+      renderDetected();
+
       const max = isChance ? 10 : (currentGame === 'PMU' ? 20 : 49);
-      const val = prompt(`Nouveau numéro (1 à ${max}) :`);
-      const num = parseInt(val, 10);
-      if (!isNaN(num) && num >= 1 && num <= max) {
-        if (isChance) detectedBuffer[tIdx].chance = num;
-        else detectedBuffer[tIdx].nums[nIdx] = num;
-        renderDetected();
+      const picker = document.getElementById('inlinePicker');
+      const grid = document.getElementById('pickerGrid');
+      document.getElementById('pickerLabel').textContent = isChance
+        ? 'Nouveau N° Chance (1 à 10) :'
+        : `Nouveau numéro (1 à ${max}) :`;
+
+      grid.className = (!isChance && currentGame === 'LOTO') ? 'picker-grid loto' : 'picker-grid';
+      grid.innerHTML = '';
+
+      for (let i = 1; i <= max; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'picker-btn';
+        btn.textContent = i;
+        btn.onclick = () => {
+          if (isChance) {
+            detectedBuffer[tIdx].chance = i;
+          } else {
+            detectedBuffer[tIdx].nums[nIdx] = i;
+          }
+          closePicker();
+          renderDetected();
+        };
+        grid.appendChild(btn);
       }
+      picker.classList.add('visible');
+    }
+
+    function closePicker() {
+      editingTarget = null;
+      const picker = document.getElementById('inlinePicker');
+      if (picker) picker.classList.remove('visible');
+    }
+
+    function addEmptyDetectedLine() {
+      closePicker();
+      if (currentGame === 'PMU') {
+        const base = [1, 2, 3, 4, 5].slice(0, pmuNeed);
+        detectedBuffer.push({ game: 'PMU', label: pmuType, nums: base, chance: null });
+      } else {
+        detectedBuffer.push({ game: 'LOTO', label: 'Loto', nums: [1, 2, 3, 4, 5], chance: 1 });
+      }
+      renderDetected();
+      openPicker(detectedBuffer.length - 1, 0, false);
     }
 
     function delDetected(idx) {
+      closePicker();
       detectedBuffer.splice(idx, 1);
       renderDetected();
     }
 
     function confirmDetected() {
+      closePicker();
       detectedBuffer.forEach(t => tickets.push({ ...t, id: Date.now() + Math.random() }));
       save();
       closeModal();
@@ -788,6 +1059,7 @@
     }
 
     function closeModal() {
+      closePicker();
       document.getElementById('scanModal').classList.remove('open');
     }
 
