@@ -44,6 +44,24 @@ workflows:
           npx cap add ios
           sed -i '' "s/platform :ios, '13.0'/platform :ios, '15.0'/g" ios/App/Podfile
           npx cap sync ios
+
+          LOGO_FILE=""
+          for f in "logo pa bet.jpeg" "resources/logo pa bet.jpeg" "resources/icon.png" "resources/icon.jpg" "resources/icon.jpeg" "icon.png" "icon.jpg" "icon.jpeg"; do
+            if [ -f "$f" ]; then
+              LOGO_FILE="$f"
+              break
+            fi
+          done
+          if [ -n "$LOGO_FILE" ]; then
+            echo "Application du logo : $LOGO_FILE"
+            ICON_DIR="ios/App/App/Assets.xcassets/AppIcon.appiconset"
+            rm -f "$ICON_DIR"/*.png
+            sips -s format png -z 1024 1024 "$LOGO_FILE" --out "$ICON_DIR/AppIcon-512@2x.png"
+            printf '{"images":[{"filename":"AppIcon-512@2x.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}\n' > "$ICON_DIR/Contents.json"
+          else
+            echo "⚠️ Logo introuvable : icône par défaut conservée"
+          fi
+
           sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 1[0-4]\.[0-9];/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
           sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 1[0-4]\.[0-9];/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/Pods/Pods.xcodeproj/project.pbxproj
           sed -i '' "s/CURRENT_PROJECT_VERSION = 1;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/g" ios/App/App.xcodeproj/project.pbxproj
@@ -68,4 +86,4 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
+        submit_to_testflight: false
