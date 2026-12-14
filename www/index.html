@@ -7,14 +7,14 @@
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
-      --sky-top: #e0f2fe;
-      --sky-bot: #bae6fd;
+      --sky-top: #e8f5ee;
+      --sky-bot: #d4ece0;
       --clover: #15803d;
       --clover-light: #22c55e;
       --clover-bg: #dcfce7;
       --ink: #0f172a;
       --muted: #475569;
-      --card: rgba(255, 255, 255, 0.94);
+      --card: rgba(255, 255, 255, 0.95);
       --border: #cbd5e1;
       --gold: #d97706;
       --gold-bg: #fef3c7;
@@ -34,7 +34,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: var(--ink);
       min-height: 100vh;
-      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) 100%);
+      background: linear-gradient(180deg, #f3faf6 0%, #e0f2fe 100%);
       background-attachment: fixed;
     }
 
@@ -49,12 +49,147 @@
       position: fixed;
       inset: 0;
       pointer-events: none;
-      opacity: 0.08;
+      opacity: 0.07;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cg fill='%2315803d' transform='translate(45,45) rotate(15)'%3E%3Ccircle cx='0' cy='-11' r='9'/%3E%3Ccircle cx='0' cy='11' r='9'/%3E%3Ccircle cx='-11' cy='0' r='9'/%3E%3Ccircle cx='11' cy='0' r='9'/%3E%3Cpath d='M-2 10 Q0 24 8 28' stroke='%2315803d' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
       z-index: 0;
     }
 
-    /* Barre fixe supérieure dégagée sous la Dynamic Island / barre d'état iOS */
+    .screen {
+      position: relative;
+      z-index: 1;
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* ==================== ÉCRAN 1 : ACCUEIL (FER À CHEVAL) ==================== */
+    .home-wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: calc(max(env(safe-area-inset-top, 52px), 52px) + 6px) 14px 16px;
+    }
+
+    .home-header {
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .home-brand-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+
+    .mini-clover-box {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--clover-bg);
+      border: 1px solid #86efac;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hi { color: var(--clover); }
+    .mid { color: #334155; font-weight: 600; }
+
+    .badge-paris {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--clover-bg);
+      color: var(--clover);
+      font-weight: 700;
+      font-size: 0.84rem;
+      border: 1px solid #86efac;
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .horseshoe-hero {
+      display: flex;
+      justify-content: center;
+      margin: 4px 0 10px;
+    }
+
+    .horseshoe-hero svg {
+      width: 100%;
+      max-width: 270px;
+      height: auto;
+      filter: drop-shadow(0 8px 16px rgba(15, 23, 42, 0.12));
+    }
+
+    .home-sub-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .home-sub-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      padding: 9px 4px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .home-sub-btn strong {
+      display: block;
+      font-size: 0.9rem;
+    }
+
+    .home-sub-btn span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .home-sub-btn.active {
+      border-color: var(--clover);
+      background: var(--clover-bg);
+      color: var(--clover);
+    }
+
+    .home-sub-btn.active span {
+      color: var(--clover);
+      font-weight: 700;
+    }
+
+    .btn-start-hero {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 14px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      background: var(--clover);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(21, 128, 61, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-start-hero:active { transform: scale(0.98); }
+
+    /* ==================== BARRE SUPÉRIEURE ÉCRAN DE TRAVAIL ==================== */
     .topbar {
       position: sticky;
       top: 0;
@@ -62,12 +197,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(224, 242, 254, 0.96);
+      background: rgba(232, 245, 238, 0.96);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       padding: calc(max(env(safe-area-inset-top, 52px), 52px) + 6px) 16px 10px;
-      margin-bottom: 6px;
-      border-bottom: 1px solid rgba(21, 128, 61, 0.18);
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(21, 128, 61, 0.2);
     }
 
     .topbar-brand {
@@ -75,14 +210,14 @@
       align-items: center;
       gap: 6px;
       font-weight: 800;
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       color: var(--ink);
     }
 
     .topbar-brand span { color: var(--clover); }
 
     .home-btn {
-      border: 1.5px solid #4ade80;
+      border: 1.5px solid var(--clover);
       background: #fff;
       color: var(--clover);
       border-radius: 999px;
@@ -111,63 +246,17 @@
       overflow-x: hidden;
     }
 
-    header {
-      text-align: center;
-      padding: 8px 8px 14px;
-    }
-
-    .brand-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .clover-icon {
-      width: 34px;
-      height: 34px;
-      flex-shrink: 0;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 1.85rem;
-      letter-spacing: -0.5px;
-      font-weight: 800;
-      color: var(--ink);
-    }
-
-    h1 .hi { color: var(--clover); }
-    h1 .mid { color: #334155; font-weight: 600; }
-
-    .badge-paris {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 4px 14px;
-      border-radius: 999px;
-      background: var(--clover-bg);
-      color: var(--clover);
-      font-weight: 700;
-      font-size: 0.85rem;
-      border: 1px solid #86efac;
-    }
-
-    .subtitle {
-      margin: 6px 0 0;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
     .card {
       background: var(--card);
       border-radius: 18px;
       padding: 14px;
-      margin-bottom: 14px;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.85);
     }
 
     .card-title {
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 700;
       margin: 0 0 10px;
       display: flex;
@@ -180,10 +269,11 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      background: rgba(255,255,255,0.65);
+      background: rgba(255, 255, 255, 0.85);
       padding: 5px;
       border-radius: 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+      border: 1px solid #e2e8f0;
     }
 
     .tab-btn {
@@ -268,7 +358,7 @@
     }
 
     .btn-soft {
-      background: #f1f5f9;
+      background: #f8fafc;
       color: var(--ink);
       border: 1px solid var(--border);
     }
@@ -379,7 +469,7 @@
       font-size: 0.82rem;
     }
 
-    /* Synthèse avec combinaison directe + fréquences & pourcentages */
+    /* Synthèse */
     .synthese-box {
       background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
       border: 2px solid var(--clover);
@@ -466,9 +556,7 @@
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
     }
 
-    .stat-chip.chance-chip {
-      border-color: #fde68a;
-    }
+    .stat-chip.chance-chip { border-color: #fde68a; }
 
     .stat-chip-info {
       display: flex;
@@ -488,9 +576,7 @@
       color: var(--clover);
     }
 
-    .stat-chip.chance-chip .stat-chip-pct {
-      color: var(--gold);
-    }
+    .stat-chip.chance-chip .stat-chip-pct { color: var(--gold); }
 
     .stat-chip-bar {
       position: absolute;
@@ -527,7 +613,7 @@
       align-items: center;
       justify-content: center;
       padding: 14px;
-      z-index: 50;
+      z-index: 60;
     }
 
     .modal-backdrop.open { display: flex; }
@@ -631,100 +717,216 @@
       text-align: center;
       font-size: 0.75rem;
       color: var(--muted);
-      margin-top: 10px;
+      margin-top: 12px;
       line-height: 1.4;
     }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="topbar-brand">🍀 <span>PA</span>noramic-<span>BET</span></div>
-    <button type="button" id="homeBtn" class="home-btn" onclick="goHome()">🏠 Accueil</button>
-  </div>
 
-  <div class="app">
-    <header id="topAccueil">
-      <div class="brand-row">
-        <svg class="clover-icon" viewBox="0 0 64 64" aria-hidden="true">
-          <g fill="#15803d" transform="translate(32,30)">
-            <circle cx="0" cy="-12" r="10"/>
-            <circle cx="0" cy="12" r="10"/>
-            <circle cx="-12" cy="0" r="10"/>
-            <circle cx="12" cy="0" r="10"/>
-            <path d="M-2 12 Q0 26 9 30" stroke="#15803d" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- ==================== ÉCRAN 1 : PAGE D'ACCUEIL (FER À CHEVAL) ==================== -->
+  <div id="homeScreen" class="screen active">
+    <div class="home-wrap">
+      <div class="home-header">
+        <div class="home-brand-top">
+          <span class="mini-clover-box">🍀</span>
+          <span><span class="hi">PA</span><span class="mid">noramic-</span><span class="hi">BET</span></span>
+        </div>
+        <div><span class="badge-paris">🍀 Pas-Bête • Paris</span></div>
+        <p class="subtitle">Synthèse directe de vos paris</p>
+      </div>
+
+      <!-- Emblème central Fer à cheval + Trèfle -->
+      <div class="horseshoe-hero">
+        <svg viewBox="0 0 300 248" aria-label="Logo PAnoramic-BET">
+          <defs>
+            <linearGradient id="shoeMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="45%" stop-color="#cbd5e1"/>
+              <stop offset="75%" stop-color="#94a3b8"/>
+              <stop offset="100%" stop-color="#e2e8f0"/>
+            </linearGradient>
+            <path id="ribbonCurve" d="M 52 199 Q 150 223 248 199" fill="none"/>
+          </defs>
+
+          <!-- Fer à cheval -->
+          <path d="M 66 196 L 66 102 A 84 84 0 0 1 234 102 L 234 196 L 198 196 L 198 102 A 48 48 0 0 0 102 102 L 102 196 Z"
+                fill="url(#shoeMetal)" stroke="#475569" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M 73 190 L 73 102 A 77 77 0 0 1 227 102 L 227 190"
+                fill="none" stroke="#ffffff" stroke-width="2" opacity="0.7"/>
+
+          <!-- Trous de clous -->
+          <circle cx="84" cy="116" r="3.2" fill="#475569"/>
+          <circle cx="84" cy="142" r="3.2" fill="#475569"/>
+          <circle cx="84" cy="168" r="3.2" fill="#475569"/>
+          <circle cx="216" cy="116" r="3.2" fill="#475569"/>
+          <circle cx="216" cy="142" r="3.2" fill="#475569"/>
+          <circle cx="216" cy="168" r="3.2" fill="#475569"/>
+
+          <!-- Trèfle vert au centre -->
+          <g fill="#15803d" transform="translate(150,86)">
+            <circle cx="0" cy="-11" r="9.5"/>
+            <circle cx="0" cy="11" r="9.5"/>
+            <circle cx="-11" cy="0" r="9.5"/>
+            <circle cx="11" cy="0" r="9.5"/>
+            <path d="M-2 11 Q0 23 8 27" stroke="#15803d" stroke-width="3.5" fill="none" stroke-linecap="round"/>
           </g>
+
+          <!-- Texte central -->
+          <text x="150" y="136" text-anchor="middle" font-size="18" font-weight="800" font-family="-apple-system, sans-serif">
+            <tspan fill="#15803d">PA</tspan><tspan fill="#334155">noramic-</tspan><tspan fill="#15803d">BET</tspan>
+          </text>
+
+          <!-- Badge Pas-Bête Paris -->
+          <rect x="92" y="145" width="116" height="22" rx="11" fill="#dcfce7" stroke="#86efac" stroke-width="1.2"/>
+          <text x="150" y="160" text-anchor="middle" font-size="10.5" font-weight="700" fill="#15803d" font-family="-apple-system, sans-serif">
+            🍀 Pas-Bête • Paris
+          </text>
+
+          <!-- Ruban inférieur -->
+          <path d="M 38 179 Q 150 207 262 179 L 252 213 Q 150 239 48 213 Z"
+                fill="#ffffff" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round"/>
+          <text font-size="12.5" font-weight="800" fill="#0f172a" font-family="-apple-system, sans-serif">
+            <textPath href="#ribbonCurve" startOffset="50%" text-anchor="middle">
+              Synthèse directe de vos paris
+            </textPath>
+          </text>
         </svg>
-        <h1><span class="hi">PA</span><span class="mid">noramic-</span><span class="hi">BET</span></h1>
       </div>
-      <div><span class="badge-paris">🍀 Pas-Bête • Paris</span></div>
-      <p class="subtitle">Synthèse directe de vos paris</p>
-    </header>
 
-    <div class="tabs">
-      <button class="tab-btn active" id="tabPmu" onclick="setGame('PMU')">🐎 PMU</button>
-      <button class="tab-btn" id="tabLoto" onclick="setGame('LOTO')">🎱 LOTO</button>
+      <!-- Sélecteur PMU / LOTO sur l'Accueil -->
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="homeTabPmu" onclick="selectHomeGame('PMU')">🐎 PMU</button>
+        <button type="button" class="tab-btn" id="homeTabLoto" onclick="selectHomeGame('LOTO')">🎱 LOTO</button>
+      </div>
+
+      <!-- Carte Ajout rapide par image -->
+      <div class="card">
+        <div class="card-title">
+          <span>Ajout rapide par image</span>
+          <span style="font-size:0.78rem;color:var(--muted);font-weight:600;">Sans taper</span>
+        </div>
+        <div class="scan-grid">
+          <button type="button" class="btn btn-soft" onclick="startFromHomeScan('camInput')">📷 Scanner un ticket</button>
+          <button type="button" class="btn btn-soft" onclick="startFromHomeScan('galInput')">🖼️ Importer une capture</button>
+        </div>
+      </div>
+
+      <!-- Carte Choix formule rapide -->
+      <div class="card">
+        <div class="card-title">
+          <span id="homeFormulaTitle">Saisie rapide PMU</span>
+          <span id="homeFormulaBadge" style="font-size:0.8rem;color:var(--clover);">0 / 3</span>
+        </div>
+
+        <div id="homePmuChoices" class="home-sub-grid">
+          <button type="button" class="home-sub-btn active" id="homeSub3" onclick="selectHomePmu('Tiercé', 3)">
+            <strong>Tiercé</strong>
+            <span>3 chevaux</span>
+          </button>
+          <button type="button" class="home-sub-btn" id="homeSub4" onclick="selectHomePmu('Quarté', 4)">
+            <strong>Quarté</strong>
+            <span>4 chevaux</span>
+          </button>
+          <button type="button" class="home-sub-btn" id="homeSub5" onclick="selectHomePmu('Quinté', 5)">
+            <strong>Quinté</strong>
+            <span>5 chevaux</span>
+          </button>
+        </div>
+
+        <div id="homeLotoInfo" style="display:none;text-align:center;font-size:0.85rem;color:var(--muted);padding:6px 0;">
+          Grille 1 à 49 (5 numéros) + 1 Numéro Chance (1 à 10)
+        </div>
+      </div>
+
+      <!-- Gros bouton d'entrée vers l'outil -->
+      <button type="button" class="btn-start-hero" onclick="openWorkspace()">
+        👉 Commencer une synthèse
+      </button>
+
+      <footer>
+        Outil personnel de synthèse mathématique.<br/>
+        Aucune prise de pari, aucun jeu d'argent. Non affilié au PMU ni à la FDJ.
+      </footer>
     </div>
-
-    <!-- Import rapide -->
-    <div class="card">
-      <div class="card-title">⚡ Ajout rapide sans taper</div>
-      <div class="scan-grid">
-        <button class="btn btn-soft" onclick="document.getElementById('camInput').click()">📷 Scanner un ticket</button>
-        <button class="btn btn-soft" onclick="document.getElementById('galInput').click()">🖼️ Importer capture</button>
-      </div>
-      <input type="file" id="camInput" accept="image/*" capture="environment" style="display:none" onchange="handleImage(event)" />
-      <input type="file" id="galInput" accept="image/*" style="display:none" onchange="handleImage(event)" />
-      <button class="btn btn-demo" onclick="openDemoScan()">✨ Tester le scan sans photo (démo)</button>
-    </div>
-
-    <!-- Saisie manuelle -->
-    <div class="card">
-      <div class="card-title">
-        <span id="manualTitle">✍️ Saisie rapide PMU</span>
-        <span id="counterBadge" style="font-size:0.82rem;color:var(--clover);">0 / 3</span>
-      </div>
-
-      <div id="pmuSubTabs" class="sub-tabs">
-        <button class="sub-btn active" onclick="setPmuType('Tiercé', 3, this)">Tiercé (3)</button>
-        <button class="sub-btn" onclick="setPmuType('Quarté', 4, this)">Quarté (4)</button>
-        <button class="sub-btn" onclick="setPmuType('Quinté', 5, this)">Quinté (5)</button>
-      </div>
-
-      <div id="numGrid" class="num-grid"></div>
-
-      <div id="chanceSection" style="display:none;">
-        <div class="section-label">⭐ Numéro Chance (1 à 10)</div>
-        <div id="chanceGrid" class="num-grid"></div>
-      </div>
-
-      <button class="btn btn-primary" id="addTicketBtn" onclick="addManualTicket()" disabled>➕ Ajouter ce ticket au panier</button>
-    </div>
-
-    <!-- Panier -->
-    <div class="card" id="basketCard">
-      <div class="card-title">
-        <span>🧺 Mes tickets (<span id="basketCount">0</span>)</span>
-        <button class="del-btn" id="clearAllBtn" onclick="clearAll()" style="display:none;">Tout vider</button>
-      </div>
-      <div id="ticketList" class="ticket-list">
-        <div class="empty-msg">Aucun ticket pour l'instant. Ajoutez-en un ci-dessus !</div>
-      </div>
-      <button class="btn btn-primary" id="syntheseBtn" onclick="showSynthese()" disabled>🍀 Voir ma synthèse (Pas-Bête !)</button>
-    </div>
-
-    <!-- Le Concentré -->
-    <div id="syntheseBox" class="synthese-box card">
-      <div class="synthese-header">🍀 Le Concentré — PAnoramic-BET (Pas-Bête • Paris)</div>
-      <div id="syntheseContent"></div>
-      <button class="btn btn-dark" id="sendSyntheseBtn" style="margin-top:12px;" onclick="sendSyntheseToBasket()">🧺 Envoyer cette synthèse au panier</button>
-      <button class="btn btn-primary" id="copyBtn" style="margin-top:8px;" onclick="copySynthese()">📋 Copier pour WhatsApp / SMS</button>
-    </div>
-
-    <footer>
-      Outil personnel de synthèse mathématique.<br/>
-      Aucune prise de pari, aucun jeu d'argent. Non affilié au PMU ni à la FDJ.
-    </footer>
   </div>
+
+  <!-- ==================== ÉCRAN 2 : GRILLE DE CALCUL & SYNTHÈSE ==================== -->
+  <div id="workScreen" class="screen">
+    <div class="topbar">
+      <div class="topbar-brand">🍀 <span>PA</span>noramic-<span>BET</span></div>
+      <button type="button" id="homeBtn" class="home-btn" onclick="goHome()">🏠 Accueil</button>
+    </div>
+
+    <div class="app">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabPmu" onclick="setGame('PMU')">🐎 PMU</button>
+        <button type="button" class="tab-btn" id="tabLoto" onclick="setGame('LOTO')">🎱 LOTO</button>
+      </div>
+
+      <!-- Import rapide -->
+      <div class="card">
+        <div class="card-title">⚡ Ajout rapide sans taper</div>
+        <div class="scan-grid">
+          <button type="button" class="btn btn-soft" onclick="document.getElementById('camInput').click()">📷 Scanner un ticket</button>
+          <button type="button" class="btn btn-soft" onclick="document.getElementById('galInput').click()">🖼️ Importer capture</button>
+        </div>
+        <button type="button" class="btn btn-demo" onclick="openDemoScan()">✨ Tester le scan sans photo (démo)</button>
+      </div>
+
+      <!-- Saisie manuelle -->
+      <div class="card">
+        <div class="card-title">
+          <span id="manualTitle">✍️ Saisie rapide PMU</span>
+          <span id="counterBadge" style="font-size:0.82rem;color:var(--clover);">0 / 3</span>
+        </div>
+
+        <div id="pmuSubTabs" class="sub-tabs">
+          <button type="button" class="sub-btn active" id="workSub3" onclick="setPmuType('Tiercé', 3)">Tiercé (3)</button>
+          <button type="button" class="sub-btn" id="workSub4" onclick="setPmuType('Quarté', 4)">Quarté (4)</button>
+          <button type="button" class="sub-btn" id="workSub5" onclick="setPmuType('Quinté', 5)">Quinté (5)</button>
+        </div>
+
+        <div id="numGrid" class="num-grid"></div>
+
+        <div id="chanceSection" style="display:none;">
+          <div class="section-label">⭐ Numéro Chance (1 à 10)</div>
+          <div id="chanceGrid" class="num-grid"></div>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="addTicketBtn" onclick="addManualTicket()" disabled>➕ Ajouter ce ticket au panier</button>
+      </div>
+
+      <!-- Panier -->
+      <div class="card" id="basketCard">
+        <div class="card-title">
+          <span>🧺 Mes tickets (<span id="basketCount">0</span>)</span>
+          <button type="button" class="del-btn" id="clearAllBtn" onclick="clearAll()" style="display:none;">Tout vider</button>
+        </div>
+        <div id="ticketList" class="ticket-list">
+          <div class="empty-msg">Aucun ticket pour l'instant. Ajoutez-en un ci-dessus !</div>
+        </div>
+        <button type="button" class="btn btn-primary" id="syntheseBtn" onclick="showSynthese()" disabled>🍀 Voir ma synthèse (Pas-Bête !)</button>
+      </div>
+
+      <!-- Le Concentré -->
+      <div id="syntheseBox" class="synthese-box card">
+        <div class="synthese-header">🍀 Le Concentré — PAnoramic-BET (Pas-Bête • Paris)</div>
+        <div id="syntheseContent"></div>
+        <button type="button" class="btn btn-dark" id="sendSyntheseBtn" style="margin-top:12px;" onclick="sendSyntheseToBasket()">🧺 Envoyer cette synthèse au panier</button>
+        <button type="button" class="btn btn-primary" id="copyBtn" style="margin-top:8px;" onclick="copySynthese()">📋 Copier pour WhatsApp / SMS</button>
+      </div>
+
+      <footer>
+        Outil personnel de synthèse mathématique.<br/>
+        Aucune prise de pari, aucun jeu d'argent. Non affilié au PMU ni à la FDJ.
+      </footer>
+    </div>
+  </div>
+
+  <!-- Entrées fichiers partagées entre Accueil et Écran de travail -->
+  <input type="file" id="camInput" accept="image/*" capture="environment" style="display:none" onchange="handleImage(event)" />
+  <input type="file" id="galInput" accept="image/*" style="display:none" onchange="handleImage(event)" />
 
   <!-- Modale vérification scan -->
   <div id="scanModal" class="modal-backdrop">
@@ -734,7 +936,6 @@
       <img id="previewImg" class="preview-img" alt="Aperçu ticket" />
       <div id="ocrStatus" class="ocr-status">🔍 Analyse de votre ticket en cours...</div>
 
-      <!-- Sélecteur tactile intégré pour corriger une pastille sans prompt iOS -->
       <div id="inlinePicker" class="inline-picker">
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem;font-weight:700;">
           <span id="pickerLabel">Choisir le nouveau numéro :</span>
@@ -770,20 +971,52 @@
       localStorage.setItem('pabet_tickets_v1', JSON.stringify(tickets));
     }
 
+    /* Navigation réelle entre l'écran Accueil (Fer à cheval) et l'écran de travail */
     function goHome() {
       closeModal();
+      document.getElementById('workScreen').classList.remove('active');
+      document.getElementById('homeScreen').classList.add('active');
+      syncHomeControls();
+      window.scrollTo(0, 0);
+    }
+
+    function openWorkspace() {
+      document.getElementById('homeScreen').classList.remove('active');
+      document.getElementById('workScreen').classList.add('active');
+      setGame(currentGame);
+      window.scrollTo(0, 0);
+    }
+
+    function selectHomeGame(game) {
+      currentGame = game;
       selectedNums = [];
       selectedChance = null;
-      document.getElementById('syntheseBox').classList.remove('visible');
-      renderGrid();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      document.documentElement.scrollTop = 0;
-      document.body.scrollTop = 0;
-      const btn = document.getElementById('homeBtn');
-      if (btn) {
-        btn.textContent = '✅ Accueil';
-        setTimeout(() => { btn.textContent = '🏠 Accueil'; }, 900);
-      }
+      syncHomeControls();
+    }
+
+    function selectHomePmu(type, need) {
+      pmuType = type;
+      pmuNeed = need;
+      selectedNums = [];
+      syncHomeControls();
+    }
+
+    function syncHomeControls() {
+      document.getElementById('homeTabPmu').classList.toggle('active', currentGame === 'PMU');
+      document.getElementById('homeTabLoto').classList.toggle('active', currentGame === 'LOTO');
+      document.getElementById('homeFormulaTitle').textContent = currentGame === 'PMU' ? 'Saisie rapide PMU' : 'Saisie rapide LOTO';
+      document.getElementById('homeFormulaBadge').textContent = currentGame === 'PMU' ? `0 / ${pmuNeed}` : '5 + ⭐';
+      document.getElementById('homePmuChoices').style.display = currentGame === 'PMU' ? 'grid' : 'none';
+      document.getElementById('homeLotoInfo').style.display = currentGame === 'LOTO' ? 'block' : 'none';
+
+      document.getElementById('homeSub3').classList.toggle('active', pmuNeed === 3);
+      document.getElementById('homeSub4').classList.toggle('active', pmuNeed === 4);
+      document.getElementById('homeSub5').classList.toggle('active', pmuNeed === 5);
+    }
+
+    function startFromHomeScan(inputId) {
+      openWorkspace();
+      document.getElementById(inputId).click();
     }
 
     function setGame(game) {
@@ -796,16 +1029,22 @@
       document.getElementById('chanceSection').style.display = game === 'LOTO' ? 'block' : 'none';
       document.getElementById('manualTitle').textContent = game === 'PMU' ? '✍️ Saisie rapide PMU' : '✍️ Saisie rapide LOTO';
       document.getElementById('syntheseBox').classList.remove('visible');
+
+      document.getElementById('workSub3').classList.toggle('active', pmuNeed === 3);
+      document.getElementById('workSub4').classList.toggle('active', pmuNeed === 4);
+      document.getElementById('workSub5').classList.toggle('active', pmuNeed === 5);
+
       renderGrid();
       renderBasket();
     }
 
-    function setPmuType(type, need, btn) {
+    function setPmuType(type, need) {
       pmuType = type;
       pmuNeed = need;
       selectedNums = [];
-      document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      document.getElementById('workSub3').classList.toggle('active', need === 3);
+      document.getElementById('workSub4').classList.toggle('active', need === 4);
+      document.getElementById('workSub5').classList.toggle('active', need === 5);
       renderGrid();
     }
 
@@ -818,6 +1057,7 @@
 
       for (let i = 1; i <= max; i++) {
         const b = document.createElement('button');
+        b.type = 'button';
         b.className = 'num-btn' + (selectedNums.includes(i) ? ' selected' : '');
         b.textContent = i;
         b.onclick = () => {
@@ -836,6 +1076,7 @@
         cg.innerHTML = '';
         for (let i = 1; i <= 10; i++) {
           const b = document.createElement('button');
+          b.type = 'button';
           b.className = 'num-btn chance' + (selectedChance === i ? ' selected' : '');
           b.textContent = i;
           b.onclick = () => {
@@ -896,7 +1137,7 @@
             <div style="font-size:0.75rem;color:var(--muted);font-weight:700;margin-bottom:4px;">${t.label}</div>
             <div class="balls">${balls}</div>
           </div>
-          <button class="del-btn" onclick="removeTicket(${t.id})">✕</button>
+          <button type="button" class="del-btn" onclick="removeTicket(${t.id})">✕</button>
         `;
         list.appendChild(row);
       });
@@ -1067,7 +1308,7 @@
       });
     }
 
-    /* Seuillage binaire net : efface les pastilles grises PMU PLAY et garde les chiffres fins (1, 18...) bien noirs */
+    /* Seuillage binaire net pour lecture optique */
     function preprocessImageForOCR(dataUrl) {
       return new Promise((resolve) => {
         const image = new Image();
@@ -1097,7 +1338,6 @@
       });
     }
 
-    /* Analyse des lignes OCR extraites */
     function parseTicketsFromOCR(ocrData) {
       const rawLines = (ocrData.lines && ocrData.lines.length)
         ? ocrData.lines.map(l => l.text)
@@ -1158,7 +1398,6 @@
       return results;
     }
 
-    /* Import réel d'une image avec lecture ligne pleine (PSM 6) */
     async function handleImage(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -1355,6 +1594,7 @@
       document.getElementById('scanModal').classList.remove('open');
     }
 
+    syncHomeControls();
     renderGrid();
     renderBasket();
   </script>
