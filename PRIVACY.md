@@ -1,1 +1,1 @@
-
+PAnoramic-BET ne collecte, ne transmet ni ne partage aucune donnée personnelle. Toutes les saisies restent stockées localement sur l'appareil de l'utilisateur. Contact : https://github.com/May12500/panoramic-bet
