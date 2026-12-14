@@ -35,7 +35,7 @@
       min-height: 100vh;
       background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) 100%);
       background-attachment: fixed;
-      padding: env(safe-area-inset-top, 12px) 14px calc(env(safe-area-inset-bottom, 20px) + 24px);
+      padding: 0 14px calc(env(safe-area-inset-bottom, 20px) + 24px);
       position: relative;
       overflow-x: hidden;
     }
@@ -51,6 +51,50 @@
       z-index: 0;
     }
 
+    /* Barre fixe supérieure avec retour Accueil */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(224, 242, 254, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: calc(env(safe-area-inset-top, 10px) + 6px) 14px 8px;
+      margin: 0 -14px 6px;
+      border-bottom: 1px solid rgba(21, 128, 61, 0.16);
+    }
+
+    .topbar-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .topbar-brand span { color: var(--clover); }
+
+    .home-btn {
+      border: 1px solid #86efac;
+      background: #fff;
+      color: var(--clover);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    .home-btn:active { transform: scale(0.97); }
+
     .app {
       position: relative;
       z-index: 1;
@@ -60,7 +104,7 @@
 
     header {
       text-align: center;
-      padding: 14px 8px 16px;
+      padding: 8px 8px 14px;
     }
 
     .brand-row {
@@ -203,6 +247,12 @@
       width: 100%;
     }
 
+    .btn-dark {
+      background: #0f172a;
+      color: #fff;
+      width: 100%;
+    }
+
     .btn-primary:disabled {
       opacity: 0.45;
       cursor: not-allowed;
@@ -320,7 +370,7 @@
       font-size: 0.82rem;
     }
 
-    /* Synthèse avec fréquences & pourcentages */
+    /* Synthèse avec combinaison directe + fréquences & pourcentages */
     .synthese-box {
       background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
       border: 2px solid var(--clover);
@@ -337,6 +387,27 @@
       color: var(--clover);
       margin-bottom: 10px;
       font-size: 1rem;
+    }
+
+    .combo-highlight {
+      background: #fff;
+      border: 1.5px solid #4ade80;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(21, 128, 61, 0.08);
+    }
+
+    .combo-highlight-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--clover);
+      margin-bottom: 8px;
+    }
+
+    .combo-highlight .balls {
+      justify-content: center;
     }
 
     .stat-row {
@@ -557,8 +628,13 @@
   </style>
 </head>
 <body>
+  <div class="topbar">
+    <div class="topbar-brand">🍀 <span>PA</span>noramic-<span>BET</span></div>
+    <button type="button" class="home-btn" onclick="goHome()">🏠 Accueil</button>
+  </div>
+
   <div class="app">
-    <header>
+    <header id="topAccueil">
       <div class="brand-row">
         <svg class="clover-icon" viewBox="0 0 64 64" aria-hidden="true">
           <g fill="#15803d" transform="translate(32,30)">
@@ -616,7 +692,7 @@
     </div>
 
     <!-- Panier -->
-    <div class="card">
+    <div class="card" id="basketCard">
       <div class="card-title">
         <span>🧺 Mes tickets (<span id="basketCount">0</span>)</span>
         <button class="del-btn" id="clearAllBtn" onclick="clearAll()" style="display:none;">Tout vider</button>
@@ -631,7 +707,8 @@
     <div id="syntheseBox" class="synthese-box card">
       <div class="synthese-header">🍀 Le Concentré — PAnoramic-BET (Pas-Bête • Paris)</div>
       <div id="syntheseContent"></div>
-      <button class="btn btn-primary" id="copyBtn" style="margin-top:12px;" onclick="copySynthese()">📋 Copier pour WhatsApp / SMS</button>
+      <button class="btn btn-dark" id="sendSyntheseBtn" style="margin-top:12px;" onclick="sendSyntheseToBasket()">🧺 Envoyer cette synthèse au panier</button>
+      <button class="btn btn-primary" id="copyBtn" style="margin-top:8px;" onclick="copySynthese()">📋 Copier pour WhatsApp / SMS</button>
     </div>
 
     <footer>
@@ -678,9 +755,15 @@
     let detectedBuffer = [];
     let editingTarget = null;
     let lastSyntheseText = '';
+    let lastSyntheseTicket = null;
 
     function save() {
       localStorage.setItem('pabet_tickets_v1', JSON.stringify(tickets));
+    }
+
+    function goHome() {
+      closeModal();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function setGame(game) {
@@ -822,7 +905,6 @@
       const chanceFreq = {};
 
       filtered.forEach(t => {
-        // Compte chaque numéro au plus une fois par ticket pour un % exact (0 à 100%)
         new Set(t.nums).forEach(n => {
           freq[n] = (freq[n] || 0) + 1;
         });
@@ -842,6 +924,34 @@
       const repeated = sorted.filter(item => item.count > 1);
       const topBases = repeated.length ? repeated : sorted.slice(0, 5);
 
+      let chanceText = '';
+      if (currentGame === 'LOTO') {
+        const cSorted = Object.entries(chanceFreq)
+          .map(([num, count]) => ({
+            num: Number(num),
+            count,
+            pct: Math.round((count / total) * 100)
+          }))
+          .sort((a, b) => b.count - a.count || a.num - b.num);
+
+        lastSyntheseTicket = {
+          game: 'LOTO',
+          label: 'Synthèse Loto',
+          nums: sorted.slice(0, 5).map(x => x.num).sort((a, b) => a - b),
+          chance: cSorted.length ? cSorted[0].num : 1
+        };
+        chanceText = `\n⭐ Chance : ${cSorted.map(c => `${c.num} (${c.count}/${total} - ${c.pct}%)`).join(', ')}`;
+      } else {
+        const need = Math.min(pmuNeed, sorted.length);
+        const autoLabel = need === 5 ? 'Quinté' : (need === 4 ? 'Quarté' : 'Tiercé');
+        lastSyntheseTicket = {
+          game: 'PMU',
+          label: `Synthèse ${autoLabel}`,
+          nums: sorted.slice(0, need).map(x => x.num).sort((a, b) => a - b),
+          chance: null
+        };
+      }
+
       const renderChip = (item, variant = 'base') => {
         const chipClass = variant === 'chance' ? 'stat-chip chance-chip' : 'stat-chip';
         const ballClass = variant === 'chance' ? 'ball chance' : (variant === 'once' ? 'ball once' : 'ball');
@@ -858,13 +968,16 @@
         `;
       };
 
+      const comboBalls = lastSyntheseTicket.nums.map(n => `<span class="ball">${n}</span>`).join('')
+        + (lastSyntheseTicket.chance ? `<span class="ball chance">${lastSyntheseTicket.chance}</span>` : '');
+
       const box = document.getElementById('syntheseBox');
       const content = document.getElementById('syntheseContent');
 
       let html = `
-        <div class="stat-row">
-          <span>Tickets analysés (${currentGame})</span>
-          <strong>${total}</strong>
+        <div class="combo-highlight">
+          <div class="combo-highlight-label">🏆 ${lastSyntheseTicket.label} recommandée (${total} ticket${total > 1 ? 's' : ''})</div>
+          <div class="balls">${comboBalls}</div>
         </div>
         <div class="stat-row-col">
           <div class="stat-title">🎯 Numéros les plus joués (${repeated.length ? '2× et +' : 'Top ' + topBases.length})</div>
@@ -880,7 +993,6 @@
         </div>
       `;
 
-      let chanceText = '';
       if (currentGame === 'LOTO') {
         const cSorted = Object.entries(chanceFreq)
           .map(([num, count]) => ({
@@ -898,16 +1010,32 @@
             </div>
           </div>
         `;
-        chanceText = `\n⭐ Chance : ${cSorted.map(c => `${c.num} (${c.count}/${total} - ${c.pct}%)`).join(', ')}`;
       }
 
       content.innerHTML = html;
       box.classList.add('visible');
       box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
+      const comboStr = lastSyntheseTicket.nums.join(' - ');
       const basesStr = topBases.map(b => `${b.num} (${b.count}/${total} - ${b.pct}%)`).join(', ');
       const allStr = sorted.map(s => `${s.num} (${s.pct}%)`).join(', ');
-      lastSyntheseText = `🍀 PAnoramic-BET (Pas-Bête • Paris)\nSynthèse ${currentGame} (${total} ticket${total > 1 ? 's' : ''})\n🎯 Bases : ${basesStr}\n📊 Tous mes n° : ${allStr}${chanceText}`;
+      lastSyntheseText = `🍀 PAnoramic-BET (Pas-Bête • Paris)\n🏆 ${lastSyntheseTicket.label} : ${comboStr}\n🎯 Bases : ${basesStr}\n📊 Tous mes n° : ${allStr}${chanceText}`;
+    }
+
+    function sendSyntheseToBasket() {
+      if (!lastSyntheseTicket || !lastSyntheseTicket.nums.length) return;
+      tickets.push({
+        ...lastSyntheseTicket,
+        id: Date.now() + Math.random()
+      });
+      save();
+      renderBasket();
+      const btn = document.getElementById('sendSyntheseBtn');
+      btn.textContent = '✅ Ajoutée au panier !';
+      document.getElementById('basketCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      setTimeout(() => {
+        btn.textContent = '🧺 Envoyer cette synthèse au panier';
+      }, 1800);
     }
 
     function copySynthese() {
@@ -919,12 +1047,12 @@
       });
     }
 
-    /* Prétraitement d'image pour rendre nettes les pastilles PMU PLAY & tickets papier */
+    /* Seuillage binaire net : efface les pastilles grises PMU PLAY et garde les chiffres fins (1, 18...) bien noirs */
     function preprocessImageForOCR(dataUrl) {
       return new Promise((resolve) => {
         const image = new Image();
         image.onload = () => {
-          const targetW = 1400;
+          const targetW = 1500;
           const scale = targetW / image.width;
           const w = Math.round(image.width * scale);
           const h = Math.round(image.height * scale);
@@ -938,8 +1066,8 @@
           const d = imgData.data;
           for (let i = 0; i < d.length; i += 4) {
             const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-            const enhanced = lum > 175 ? 255 : Math.max(0, (lum - 50) * 1.45);
-            d[i] = d[i + 1] = d[i + 2] = enhanced;
+            const binary = lum < 148 ? 0 : 255;
+            d[i] = d[i + 1] = d[i + 2] = binary;
           }
           ctx.putImageData(imgData, 0, 0);
           resolve(canvas.toDataURL('image/png'));
@@ -1010,7 +1138,7 @@
       return results;
     }
 
-    /* Import réel d'une image ou photo */
+    /* Import réel d'une image avec lecture ligne pleine (PSM 6) pour capter les numéros éloignés (ex: 1 et 18) */
     async function handleImage(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -1034,12 +1162,13 @@
         document.getElementById('confirmDetectedBtn').disabled = true;
         document.getElementById('scanModal').classList.add('open');
 
+        let worker = null;
         try {
           if (typeof Tesseract === 'undefined') {
             throw new Error('Moteur OCR indisponible hors ligne');
           }
           const processed = await preprocessImageForOCR(dataUrl);
-          const res = await Tesseract.recognize(processed, 'fra', {
+          worker = await Tesseract.createWorker('fra', 1, {
             logger: (m) => {
               if (m.status === 'recognizing text') {
                 const pct = Math.round((m.progress || 0) * 100);
@@ -1047,7 +1176,15 @@
               }
             }
           });
+          await worker.setParameters({
+            tessedit_pageseg_mode: '6',
+            preserve_interword_spaces: '1'
+          });
 
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Délai dépassé')), 15000)
+          );
+          const res = await Promise.race([worker.recognize(processed), timeoutPromise]);
           const found = parseTicketsFromOCR(res.data);
           detectedBuffer = found;
           renderDetected();
@@ -1057,12 +1194,15 @@
             status.textContent = 'Vérifiez vos numéros ci-dessous (touchez une pastille pour corriger).';
           } else {
             document.getElementById('modalTitle').textContent = '⚠️ AUCUNE LIGNE DÉTECTÉE';
-            status.textContent = 'Photo trop floue ou cadrage serré : utilisez « ➕ Ajouter une ligne » ou reprenez la photo.';
+            status.textContent = 'Aucune ligne reconnue : vérifiez le cadrage ou utilisez « ➕ Ajouter une ligne ».';
           }
         } catch (err) {
-          document.getElementById('modalTitle').textContent = '⚠️ LECTURE IMPOSSIBLE';
-          status.textContent = 'Vérifiez votre connexion Internet pour le premier scan ou ajoutez une ligne ci-dessous.';
+          document.getElementById('modalTitle').textContent = '⚠️ LECTURE INTERROMPUE';
+          status.textContent = 'Connexion lente ou hors ligne : ajoutez une ligne manuellement ci-dessous ou appuyez sur Annuler.';
         } finally {
+          if (worker) {
+            try { await worker.terminate(); } catch (_) {}
+          }
           document.getElementById('confirmDetectedBtn').disabled = detectedBuffer.length === 0;
         }
       };
