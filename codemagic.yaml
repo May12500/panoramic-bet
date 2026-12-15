@@ -1,26 +1,112 @@
 workflows:
   panoramic-bet-android:
-    name: PAnoramic-BET Android
+    name: PAnoramic-BET Android (Google Play .aab)
     max_build_duration: 30
     instance_type: mac_mini_m2
     environment:
+      android_signing:
+        - elbabor_keystore
       node: 20
       java: 17
     scripts:
       - name: Installer Capacitor
         script: |
           npm install
-      - name: Préparer le projet Android
+      - name: Préparer le projet Android et configurer la signature
         script: |
           npx cap add android
           npx cap sync android
-      - name: Construire l'application Android
+
+          python3 -m pip install -q pillow
+          python3 - << 'EOF'
+          import os, re
+          from PIL import Image
+
+          # 1. Signature Release avec elbabor_keystore + versionCode auto-incrémenté
+          gradle_path = "android/app/build.gradle"
+          with open(gradle_path, "r") as f:
+              gradle = f.read()
+
+          signing_block = """    signingConfigs {
+                  release {
+                      if (System.getenv("CM_KEYSTORE_PATH")) {
+                          storeFile file(System.getenv("CM_KEYSTORE_PATH"))
+                          storePassword System.getenv("CM_KEYSTORE_PASSWORD")
+                          keyAlias System.getenv("CM_KEY_ALIAS")
+                          keyPassword System.getenv("CM_KEY_PASSWORD")
+                      }
+                  }
+              }
+              buildTypes {"""
+
+          if "signingConfigs" not in gradle:
+              gradle = gradle.replace("buildTypes {", signing_block, 1)
+              gradle = gradle.replace(
+                  "release {",
+                  "release {\n            signingConfig signingConfigs.release",
+                  1,
+              )
+
+          build_num = os.environ.get("BUILD_NUMBER", "1")
+          gradle = re.sub(r"versionCode\s+\d+", f"versionCode {build_num}", gradle)
+          with open(gradle_path, "w") as f:
+              f.write(gradle)
+
+          # 2. Permission caméra dans AndroidManifest.xml
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r") as f:
+              manifest = f.read()
+          if "android.permission.CAMERA" not in manifest:
+              manifest = manifest.replace(
+                  "<application",
+                  '<uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application',
+                  1,
+              )
+              with open(manifest_path, "w") as f:
+                  f.write(manifest)
+
+          # 3. Application du logo personnalisé aux icônes Android
+          candidates = [
+              "logo pa bet.jpeg",
+              "resources/logo pa bet.jpeg",
+              "resources/icon.png",
+              "resources/icon.jpg",
+              "resources/icon.jpeg",
+              "icon.png",
+              "icon.jpg",
+              "icon.jpeg",
+          ]
+          logo_file = next((c for c in candidates if os.path.isfile(c)), None)
+          if logo_file:
+              print(f"Application du logo Android : {logo_file}")
+              img = Image.open(logo_file).convert("RGBA")
+              densities = {
+                  "mipmap-mdpi": (48, 108),
+                  "mipmap-hdpi": (72, 162),
+                  "mipmap-xhdpi": (96, 216),
+                  "mipmap-xxhdpi": (144, 324),
+                  "mipmap-xxxhdpi": (192, 432),
+              }
+              for folder, (std_sz, fg_sz) in densities.items():
+                  out_dir = f"android/app/src/main/res/{folder}"
+                  if os.path.isdir(out_dir):
+                      img.resize((std_sz, std_sz), Image.LANCZOS).save(f"{out_dir}/ic_launcher.png")
+                      img.resize((std_sz, std_sz), Image.LANCZOS).save(f"{out_dir}/ic_launcher_round.png")
+                      canvas = Image.new("RGBA", (fg_sz, fg_sz), (0, 0, 0, 0))
+                      inner = int(fg_sz * 0.66)
+                      offset = (fg_sz - inner) // 2
+                      canvas.paste(img.resize((inner, inner), Image.LANCZOS), (offset, offset))
+                      canvas.save(f"{out_dir}/ic_launcher_foreground.png")
+          else:
+              print("⚠️ Logo introuvable : icône par défaut conservée")
+          EOF
+      - name: Construire l'App Bundle signé (.aab)
         script: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew bundleRelease
     artifacts:
-      - android/app/build/outputs/apk/debug/*.apk
+      - android/app/build/outputs/bundle/release/*.aab
 
   panoramic-bet-ios:
     name: PAnoramic-BET iOS (TestFlight)
