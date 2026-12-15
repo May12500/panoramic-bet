@@ -5,7 +5,7 @@ workflows:
     instance_type: mac_mini_m4
     environment:
       android_signing:
-        - elbabor_keystore
+        - panoramic_keystore
       node: 20
       java: 17
     scripts:
