@@ -2,7 +2,7 @@ workflows:
   panoramic-bet-android:
     name: PAnoramic-BET Android (Google Play .aab)
     max_build_duration: 30
-    instance_type: mac_mini_m2
+    instance_type: mac_mini_m4
     environment:
       android_signing:
         - elbabor_keystore
@@ -12,7 +12,7 @@ workflows:
       - name: Installer Capacitor
         script: |
           npm install
-      - name: Préparer le projet Android et configurer la signature
+      - name: Préparer le projet Android et les icônes
         script: |
           npx cap add android
           npx cap sync android
@@ -22,37 +22,16 @@ workflows:
           import os, re
           from PIL import Image
 
-          # 1. Signature Release avec elbabor_keystore + versionCode auto-incrémenté
+          # 1. Incrémenter versionCode dans android/app/build.gradle
           gradle_path = "android/app/build.gradle"
           with open(gradle_path, "r") as f:
               gradle = f.read()
-
-          signing_block = """    signingConfigs {
-                  release {
-                      if (System.getenv("CM_KEYSTORE_PATH")) {
-                          storeFile file(System.getenv("CM_KEYSTORE_PATH"))
-                          storePassword System.getenv("CM_KEYSTORE_PASSWORD")
-                          keyAlias System.getenv("CM_KEY_ALIAS")
-                          keyPassword System.getenv("CM_KEY_PASSWORD")
-                      }
-                  }
-              }
-              buildTypes {"""
-
-          if "signingConfigs" not in gradle:
-              gradle = gradle.replace("buildTypes {", signing_block, 1)
-              gradle = gradle.replace(
-                  "release {",
-                  "release {\n            signingConfig signingConfigs.release",
-                  1,
-              )
-
           build_num = os.environ.get("BUILD_NUMBER", "1")
           gradle = re.sub(r"versionCode\s+\d+", f"versionCode {build_num}", gradle)
           with open(gradle_path, "w") as f:
               f.write(gradle)
 
-          # 2. Permission caméra dans AndroidManifest.xml
+          # 2. Ajouter la permission caméra dans AndroidManifest.xml
           manifest_path = "android/app/src/main/AndroidManifest.xml"
           with open(manifest_path, "r") as f:
               manifest = f.read()
@@ -65,7 +44,7 @@ workflows:
               with open(manifest_path, "w") as f:
                   f.write(manifest)
 
-          # 3. Application du logo personnalisé aux icônes Android
+          # 3. Appliquer le logo personnalisé aux icônes Android
           candidates = [
               "logo pa bet.jpeg",
               "resources/logo pa bet.jpeg",
@@ -97,14 +76,16 @@ workflows:
                       offset = (fg_sz - inner) // 2
                       canvas.paste(img.resize((inner, inner), Image.LANCZOS), (offset, offset))
                       canvas.save(f"{out_dir}/ic_launcher_foreground.png")
-          else:
-              print("⚠️ Logo introuvable : icône par défaut conservée")
           EOF
       - name: Construire l'App Bundle signé (.aab)
         script: |
           cd android
           chmod +x gradlew
-          ./gradlew bundleRelease
+          ./gradlew bundleRelease \
+            -Pandroid.injected.signing.store.file="$CM_KEYSTORE_PATH" \
+            -Pandroid.injected.signing.store.password="$CM_KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$CM_KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$CM_KEY_PASSWORD"
     artifacts:
       - android/app/build/outputs/bundle/release/*.aab
 
