@@ -22,12 +22,21 @@ workflows:
           import os, re
           from PIL import Image
 
-          # 1. Incrémenter versionCode dans android/app/build.gradle
+          # 1. Incrémenter versionCode et forcer minSdkVersion = 24
+          vars_path = "android/variables.gradle"
+          if os.path.isfile(vars_path):
+              with open(vars_path, "r") as f:
+                  vars_txt = f.read()
+              vars_txt = re.sub(r"minSdkVersion\s*=\s*\d+", "minSdkVersion = 24", vars_txt)
+              with open(vars_path, "w") as f:
+                  f.write(vars_txt)
+
           gradle_path = "android/app/build.gradle"
           with open(gradle_path, "r") as f:
               gradle = f.read()
           build_num = os.environ.get("BUILD_NUMBER", "1")
           gradle = re.sub(r"versionCode\s+\d+", f"versionCode {build_num}", gradle)
+          gradle = re.sub(r"minSdkVersion\s+\d+", "minSdkVersion 24", gradle)
           with open(gradle_path, "w") as f:
               f.write(gradle)
 
